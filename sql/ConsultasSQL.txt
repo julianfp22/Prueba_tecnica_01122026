@@ -1,0 +1,148 @@
+SQL
+
+
+1.
+
+SELECT
+    v.fecha_activacion AS FechaActivacion,
+    m.Descripcion      AS Marca,
+    v.placa            AS Placa,
+    v.idvehiculo       AS IdVehiculo
+FROM Vehiculos v
+INNER JOIN Marcas m
+    ON m.id_marca = v.id_marca;
+	
+
+2. 
+SELECT
+    m.Descripcion      AS Marca,
+    COUNT(v.idvehiculo) AS CantidadVehiculos
+FROM Marcas m
+INNER JOIN Vehiculos v
+    ON v.id_marca = m.id_marca
+GROUP BY m.id_marca, m.Descripcion
+ORDER BY CantidadVehiculos DESC;
+
+3.
+SELECT
+    v.idvehiculo,
+    v.placa,
+    m.Descripcion AS Marca,
+    v.FechaActivacion
+FROM Vehiculos v
+INNER JOIN Marcas m
+    ON m.id_marca = v.id_marca
+WHERE v.FechaActivacion >= '2018-07-01'
+  AND v.FechaActivacion <  '2018-08-01';
+  
+  
+4.
+ ---------------------------------------
+ 
+ -- NOTA: El campo "número de serie" NO aparece en las tablas del enunciado
+-- (Vehiculos solo muestra idvehiculo y placa).
+-- Se asume que existe una columna llamada numero_serie en Vehiculos.
+-- Confirmar el nombre real del campo antes de ejecutar la consulta.
+-- Lo mismo aplica para id_marca en Vehiculos, que se usa para el JOIN.
+
+SELECT
+    v.placa         AS Placa,
+    v.numero_serie  AS NumeroSerie,
+    m.Descripcion   AS Marca
+FROM Vehiculos v
+INNER JOIN Marcas m
+    ON m.id_marca = v.id_marca
+WHERE v.placa LIKE '300%';
+
+---------------------------------------------------
+
+5.
+----------------------------------------------------
+-- NOTA: Se asume que Vehiculos tiene la columna id_marca (no aparece en la imagen).
+-- Confirmar el nombre real del campo antes de ejecutar la consulta.
+
+-- OPCION 1: CON IN
+SELECT
+    v.idvehiculo,
+    v.placa,
+    m.Descripcion AS Marca
+FROM Vehiculos v
+INNER JOIN Marcas m
+    ON m.id_marca = v.id_marca
+WHERE v.id_marca IN (
+    SELECT id_marca
+    FROM Vehiculos
+    GROUP BY id_marca
+    HAVING COUNT(*) > 1
+);
+
+
+-- NOTA: Se asume que Vehiculos tiene la columna id_marca (no aparece en la imagen).
+-- Confirmar el nombre real del campo antes de ejecutar la consulta.
+
+-- OPCION 2: CON EXISTS
+SELECT
+    v.idvehiculo,
+    v.placa,
+    m.Descripcion AS Marca
+FROM Vehiculos v
+INNER JOIN Marcas m
+    ON m.id_marca = v.id_marca
+WHERE EXISTS (
+    SELECT 1
+    FROM Vehiculos v2
+    WHERE v2.id_marca = v.id_marca
+      AND v2.idvehiculo <> v.idvehiculo
+);
+
+-------------------------------------------------------------
+
+6.
+----------------------------------------------------------------
+-- NOTA: Se asume que Vehiculos tiene la columna idmarca (no aparece en la imagen).
+-- Confirmar el nombre real del campo antes de ejecutar la consulta.
+
+-- OPCION 1: CON LEFT JOIN
+SELECT
+    v.idvehiculo,
+    v.placa,
+    v.idmarca
+FROM Vehiculos v
+LEFT JOIN Marcas m
+    ON m.id_marca = v.idmarca
+WHERE m.id_marca IS NULL;
+
+
+-- OPCION 2: CON NOT EXISTS
+SELECT
+    v.idvehiculo,
+    v.placa,
+    v.idmarca
+FROM Vehiculos v
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM Marcas m
+    WHERE m.id_marca = v.idmarca
+);
+
+-----------------------------------------------------------
+
+7.
+---------------------------------------------------------------
+-- NOTA: Se asume que Vehiculos tiene la columna NumeroSerie (no aparece en la imagen).
+-- Confirmar el nombre real del campo antes de ejecutar la consulta.
+
+SELECT
+    NumeroSerie,
+    COUNT(*) AS Repeticiones
+FROM Vehiculos
+WHERE NumeroSerie IS NOT NULL
+GROUP BY NumeroSerie
+HAVING COUNT(*) > 1
+ORDER BY Repeticiones DESC;
+
+
+
+
+
+

@@ -1,0 +1,19 @@
+{
+  "name": "automatizacion-satrack",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Automatizaciones E2E del portal web de Satrack con Playwright",
+  "scripts": {
+    "test": "playwright test",
+    "test:visible": "playwright test --headed",
+    "test:grupos": "playwright test tests/grupos",
+    "test:usuarios": "playwright test tests/usuarios",
+    "reporte": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "typescript": "^7.0.2"
+  }
+}

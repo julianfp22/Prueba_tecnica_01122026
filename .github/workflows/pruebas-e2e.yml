@@ -1,0 +1,96 @@
+name: Pruebas E2E Satrack
+
+# Solo se ejecuta a mano: pestaña «Actions» › «Pruebas E2E Satrack» › «Run workflow».
+on:
+  workflow_dispatch:
+    inputs:
+      casos:
+        description: Qué casos ejecutar
+        type: choice
+        default: todos
+        options:
+          - todos
+          - caso-1-crear-grupos
+          - caso-2-crear-usuario-hijo
+          - caso-3-filtrar-por-grupos
+      publicar_reporte:
+        description: Publicar el reporte HTML (puede mostrar las contraseñas escritas por la prueba)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+# Todas las ejecuciones usan la misma cuenta y modifican sus datos: nunca dos a la vez.
+concurrency:
+  group: pruebas-e2e-satrack
+  cancel-in-progress: false
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SATRACK_URL_LOGIN: https://testloginwebportal.satrack.com
+      SATRACK_USUARIO: ${{ secrets.SATRACK_USUARIO }}
+      SATRACK_CLAVE: ${{ secrets.SATRACK_CLAVE }}
+    steps:
+      - name: Comprobar que existen los secretos
+        run: |
+          if [ -z "$SATRACK_USUARIO" ] || [ -z "$SATRACK_CLAVE" ]; then
+            echo "::error::Faltan los secretos SATRACK_USUARIO y SATRACK_CLAVE (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Revisar tipos
+        run: npx tsc -p .
+
+      - name: Instalar Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas
+        env:
+          CASOS: ${{ inputs.casos }}
+          PUBLICAR: ${{ inputs.publicar_reporte }}
+        run: |
+          set -o pipefail
+          case "$CASOS" in
+            caso-1-crear-grupos)       ruta=tests/grupos ;;
+            caso-2-crear-usuario-hijo) ruta=tests/usuarios/crear-usuario-hijo ;;
+            caso-3-filtrar-por-grupos) ruta=tests/usuarios/filtrar-grupos ;;
+            *)                         ruta= ;;
+          esac
+          reporteros=list,github
+          if [ "$PUBLICAR" = "true" ]; then reporteros=list,github,html; fi
+          # El portal pone los tokens de sesión en la URL (?data=...): se ocultan en el log.
+          npx playwright test $ruta --reporter=$reporteros 2>&1 | sed -u -E 's/data=[A-Za-z0-9%_=.-]+/data=[oculto]/g'
+
+      - name: Guardar capturas y videos de los fallos
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-de-fallos
+          path: |
+            test-results/**/*.png
+            test-results/**/*.webm
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Guardar reporte HTML
+        if: always() && inputs.publicar_reporte
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-html
+          path: playwright-report/
+          if-no-files-found: ignore
+          retention-days: 7

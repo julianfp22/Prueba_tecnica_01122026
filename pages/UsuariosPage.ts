@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { rellenarSecreto } from './rellenarSecreto';
 
 export interface NuevoUsuario {
   nombre: string;
@@ -41,7 +42,7 @@ export class UsuariosPage {
     // Paso 1: información y permisos
     await this.boton('Nuevo usuario').click();
     await this.page.locator('#fld_input_txt_usermanager_username').fill(nombre);
-    await this.page.locator('#fld_input_txt_usermanager_create_password').fill(clave);
+    await rellenarSecreto(this.page.locator('#fld_input_txt_usermanager_create_password'), clave);
     await this.boton('Personalizado').click();
     await this.page.locator('#chk_usermanager_customroleslist_root > .checkbox').click(); // Seleccionar todos
     await this.page.locator('st-button').filter({ hasText: 'GUARDAR' }).click();

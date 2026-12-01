@@ -58,6 +58,8 @@ jobs:
       - name: Ejecutar pruebas
         env:
           CASOS: ${{ inputs.casos }}
+          # Evita que un fallo adjunte la copia del contenido de la página, que incluye lo escrito.
+          PLAYWRIGHT_NO_COPY_PROMPT: '1'
         run: |
           set -o pipefail
           case "$CASOS" in
@@ -71,8 +73,13 @@ jobs:
           npx playwright test $ruta --trace=off --reporter=list,html,./reporters/resumen-github.ts 2>&1 \
             | sed -u -E 's/data=[A-Za-z0-9%_=.-]+/data=[oculto]/g'
 
-      - name: Guardar el reporte
+      - name: Revisar que el reporte no tenga secretos
+        id: revision
         if: ${{ !cancelled() }}
+        run: node scripts/revisar-reporte.js playwright-report
+
+      - name: Guardar el reporte
+        if: ${{ !cancelled() && steps.revision.outcome == 'success' }}
         uses: actions/upload-artifact@v6
         with:
           name: reporte-pruebas

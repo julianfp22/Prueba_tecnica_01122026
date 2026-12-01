@@ -50,8 +50,10 @@ New repository secret*, crear `SATRACK_USUARIO` y `SATRACK_CLAVE`.
 **Resultados:** la página de la ejecución muestra una tabla con cada caso y, abajo, en *Artifacts*, el
 archivo **reporte-pruebas** (14 días). Para verlo: descargarlo, descomprimirlo y abrir `index.html`.
 
-> El reporte **puede mostrar las contraseñas que la prueba escribe**: compartirlo solo con quien pueda
-> conocerlas. No incluye trazas.
+**Datos sensibles:** el usuario y la contraseña viven en GitHub Secrets. La prueba los escribe con
+`rellenarSecreto()` para que no queden en el reporte, y antes de publicarlo
+`scripts/revisar-reporte.js` lo revisa: si encuentra el usuario, la contraseña o un token, no lo sube.
+No se incluyen trazas. Las trazas y reportes **locales** sí pueden contener tokens.
 
 - No se ejecutan dos corridas a la vez, porque comparten la misma cuenta.
 - El runner de GitHub debe poder acceder al ambiente de pruebas. Si el ambiente restringe el acceso
@@ -62,6 +64,7 @@ archivo **reporte-pruebas** (14 días). Para verlo: descargarlo, descomprimirlo 
 ```
 .github/workflows/  Pipeline manual
 reporters/          Tabla de resultados para GitHub Actions
+scripts/            Revisión de secretos en el reporte
 pages/              Page Objects (una clase por pantalla)
   LoginPage.ts          Inicio de sesión
   MenuPrincipal.ts      Navegación (Grupos, Usuarios) y cierre del aviso de datos de contacto

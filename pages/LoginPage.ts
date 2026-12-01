@@ -1,4 +1,5 @@
 import { expect, type Locator, type Page } from '@playwright/test';
+import { rellenarSecreto } from './rellenarSecreto';
 
 /** Pantalla de inicio de sesión (testloginwebportal.satrack.com/login). */
 export class LoginPage {
@@ -20,8 +21,8 @@ export class LoginPage {
 
   /** Inicia sesión y espera a que cargue el portal principal. */
   async iniciarSesion(usuario: string, clave: string) {
-    await this.usuario.fill(usuario);
-    await this.clave.fill(clave);
+    await rellenarSecreto(this.usuario, usuario);
+    await rellenarSecreto(this.clave, clave);
     await expect(this.ingresar).toBeEnabled();
     await this.ingresar.click();
     await expect(this.page).toHaveURL(/testwebportal\.satrack\.com\/main/, { timeout: 60_000 });

@@ -26,6 +26,9 @@ export class LoginPage {
     await expect(this.ingresar).toBeEnabled();
     await this.ingresar.click();
     await expect(this.page).toHaveURL(/testwebportal\.satrack\.com\/main/, { timeout: 60_000 });
-    await expect(this.page.getByRole('menuitem', { name: 'Operación' })).toBeVisible({ timeout: 60_000 });
+    // En el primer ingreso de un usuario hijo, el diálogo de acuerdos puede salir antes y ocultar el menú.
+    const menu = this.page.getByRole('menuitem', { name: 'Operación' });
+    const acuerdos = this.page.getByRole('button', { name: 'Autorizar y continuar' });
+    await expect(menu.or(acuerdos).first()).toBeVisible({ timeout: 60_000 });
   }
 }

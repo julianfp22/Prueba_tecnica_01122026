@@ -52,8 +52,16 @@ jobs:
       - name: Revisar tipos
         run: npx tsc -p .
 
+      - name: Recuperar el navegador guardado
+        uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+      # Solo el navegador sin interfaz. No se usa --with-deps: el equipo de GitHub ya trae las
+      # librerías y descargarlas de los servidores de Ubuntu llegó a tardar más de 4 minutos.
       - name: Instalar Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --only-shell chromium
 
       - name: Ejecutar pruebas
         env:

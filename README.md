@@ -51,7 +51,8 @@ New repository secret*, crear `SATRACK_USUARIO` y `SATRACK_CLAVE`.
 | Qué casos ejecutar | `todos` (por defecto) o un solo caso |
 | Publicar el reporte HTML | Desactivado por defecto |
 
-- Si algo falla, quedan las capturas y videos en el artefacto `evidencias-de-fallos` (7 días).
+- Cada caso aparece como un trabajo con su nombre y su resultado; se ejecutan de uno en uno.
+- Si algo falla, quedan las capturas y videos en el artefacto `evidencias-de-fallos-N` (7 días).
 - El reporte HTML es opcional porque **puede mostrar las contraseñas que la prueba escribe**. No se
   publican trazas.
 - No se ejecutan dos corridas a la vez, porque comparten la misma cuenta.

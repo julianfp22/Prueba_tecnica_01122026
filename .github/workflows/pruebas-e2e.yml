@@ -10,9 +10,9 @@ on:
         default: todos
         options:
           - todos
-          - caso-1-crear-grupos
-          - caso-2-crear-usuario-hijo
-          - caso-3-filtrar-por-grupos
+          - Caso 1 - Crear 2 grupos de 7 placas
+          - Caso 2 - Crear usuario hijo con 2 grupos
+          - Caso 3 - Usuario hijo filtra por grupos
       publicar_reporte:
         description: Publicar el reporte HTML (puede mostrar las contraseñas escritas por la prueba)
         type: boolean
@@ -28,6 +28,14 @@ concurrency:
 
 jobs:
   e2e:
+    # Un trabajo por caso, para que cada uno se vea con su nombre y su resultado.
+    name: ${{ matrix.caso }}
+    strategy:
+      # Comparten la cuenta de pruebas: van de uno en uno, y un fallo no cancela los demás.
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        caso: ${{ fromJSON(inputs.casos == 'todos' && '["Caso 1 - Crear 2 grupos de 7 placas","Caso 2 - Crear usuario hijo con 2 grupos","Caso 3 - Usuario hijo filtra por grupos"]' || format('["{0}"]', inputs.casos)) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -58,17 +66,17 @@ jobs:
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Ejecutar pruebas
+      - name: Ejecutar ${{ matrix.caso }}
         env:
-          CASOS: ${{ inputs.casos }}
+          CASO: ${{ matrix.caso }}
           PUBLICAR: ${{ inputs.publicar_reporte }}
         run: |
           set -o pipefail
-          case "$CASOS" in
-            caso-1-crear-grupos)       ruta=tests/grupos ;;
-            caso-2-crear-usuario-hijo) ruta=tests/usuarios/crear-usuario-hijo ;;
-            caso-3-filtrar-por-grupos) ruta=tests/usuarios/filtrar-grupos ;;
-            *)                         ruta= ;;
+          case "$CASO" in
+            "Caso 1"*) ruta=tests/grupos/crear-grupos ;;
+            "Caso 2"*) ruta=tests/usuarios/crear-usuario-hijo ;;
+            "Caso 3"*) ruta=tests/usuarios/filtrar-grupos ;;
+            *) echo "::error::Caso desconocido: $CASO"; exit 1 ;;
           esac
           reporteros=list,github
           if [ "$PUBLICAR" = "true" ]; then reporteros=list,github,html; fi
@@ -79,7 +87,7 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: evidencias-de-fallos
+          name: evidencias-de-fallos-${{ strategy.job-index }}
           path: |
             test-results/**/*.png
             test-results/**/*.webm
@@ -90,7 +98,7 @@ jobs:
         if: always() && inputs.publicar_reporte
         uses: actions/upload-artifact@v4
         with:
-          name: reporte-html
+          name: reporte-html-${{ strategy.job-index }}
           path: playwright-report/
           if-no-files-found: ignore
           retention-days: 7

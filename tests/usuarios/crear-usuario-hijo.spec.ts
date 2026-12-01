@@ -7,7 +7,7 @@ import { DatosDePrueba, entrarComoPrincipal } from '../support/datosDePrueba';
 /** Placas de la cuenta que no entran en ningún grupo: el usuario hijo no debe verlas. */
 const PLACAS_SIN_ASIGNAR = ['RNDC014', 'RNDC015'];
 
-test.describe('Configuración › Usuarios', () => {
+test.describe('Caso 2 - Crear usuario hijo con 2 grupos', () => {
   let datos: DatosDePrueba;
 
   test.beforeEach(() => {

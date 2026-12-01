@@ -7,7 +7,7 @@ import { PLACAS_GRUPO_1, PLACAS_GRUPO_2, nombreGrupoUnico } from '../../data/gru
 const USUARIO = process.env.SATRACK_USUARIO ?? '';
 const CLAVE = process.env.SATRACK_CLAVE ?? '';
 
-test.describe('Operación › Flota › Grupos', () => {
+test.describe('Caso 1 - Crear 2 grupos de 7 placas', () => {
   test.beforeAll(() => {
     expect(USUARIO, 'Falta SATRACK_USUARIO en el archivo .env').not.toBe('');
     expect(CLAVE, 'Falta SATRACK_CLAVE en el archivo .env').not.toBe('');

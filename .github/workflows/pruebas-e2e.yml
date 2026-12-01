@@ -13,10 +13,6 @@ on:
           - Caso 1 - Crear 2 grupos de 7 placas
           - Caso 2 - Crear usuario hijo con 2 grupos
           - Caso 3 - Usuario hijo filtra por grupos
-      publicar_reporte:
-        description: Publicar el reporte HTML (puede mostrar las contraseñas escritas por la prueba)
-        type: boolean
-        default: false
 
 permissions:
   contents: read
@@ -28,14 +24,7 @@ concurrency:
 
 jobs:
   e2e:
-    # Un trabajo por caso, para que cada uno se vea con su nombre y su resultado.
-    name: ${{ matrix.caso }}
-    strategy:
-      # Comparten la cuenta de pruebas: van de uno en uno, y un fallo no cancela los demás.
-      max-parallel: 1
-      fail-fast: false
-      matrix:
-        caso: ${{ fromJSON(inputs.casos == 'todos' && '["Caso 1 - Crear 2 grupos de 7 placas","Caso 2 - Crear usuario hijo con 2 grupos","Caso 3 - Usuario hijo filtra por grupos"]' || format('["{0}"]', inputs.casos)) }}
+    name: Pruebas E2E
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -50,9 +39,9 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -66,39 +55,27 @@ jobs:
       - name: Instalar Chromium
         run: npx playwright install --with-deps chromium
 
-      - name: Ejecutar ${{ matrix.caso }}
+      - name: Ejecutar pruebas
         env:
-          CASO: ${{ matrix.caso }}
-          PUBLICAR: ${{ inputs.publicar_reporte }}
+          CASOS: ${{ inputs.casos }}
         run: |
           set -o pipefail
-          case "$CASO" in
+          case "$CASOS" in
             "Caso 1"*) ruta=tests/grupos/crear-grupos ;;
             "Caso 2"*) ruta=tests/usuarios/crear-usuario-hijo ;;
             "Caso 3"*) ruta=tests/usuarios/filtrar-grupos ;;
-            *) echo "::error::Caso desconocido: $CASO"; exit 1 ;;
+            *)         ruta= ;;
           esac
-          reporteros=list,github
-          if [ "$PUBLICAR" = "true" ]; then reporteros=list,github,html; fi
           # El portal pone los tokens de sesión en la URL (?data=...): se ocultan en el log.
-          npx playwright test $ruta --reporter=$reporteros 2>&1 | sed -u -E 's/data=[A-Za-z0-9%_=.-]+/data=[oculto]/g'
+          # Sin trazas, porque guardan esos tokens dentro del reporte.
+          npx playwright test $ruta --trace=off --reporter=list,html,./reporters/resumen-github.ts 2>&1 \
+            | sed -u -E 's/data=[A-Za-z0-9%_=.-]+/data=[oculto]/g'
 
-      - name: Guardar capturas y videos de los fallos
-        if: failure()
-        uses: actions/upload-artifact@v4
+      - name: Guardar el reporte
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v6
         with:
-          name: evidencias-de-fallos-${{ strategy.job-index }}
-          path: |
-            test-results/**/*.png
-            test-results/**/*.webm
-          if-no-files-found: ignore
-          retention-days: 7
-
-      - name: Guardar reporte HTML
-        if: always() && inputs.publicar_reporte
-        uses: actions/upload-artifact@v4
-        with:
-          name: reporte-html-${{ strategy.job-index }}
+          name: reporte-pruebas
           path: playwright-report/
           if-no-files-found: ignore
-          retention-days: 7
+          retention-days: 14

@@ -4,7 +4,7 @@ import { PortalUsuarioHijo } from '../../pages/PortalUsuarioHijo';
 import { UbicacionPage } from '../../pages/UbicacionPage';
 import { DatosDePrueba, entrarComoPrincipal } from '../support/datosDePrueba';
 
-test.describe('Ubicación › Filtro por grupos (usuario hijo)', () => {
+test.describe('Caso 3 - Usuario hijo filtra por grupos', () => {
   let datos: DatosDePrueba;
 
   test.beforeEach(() => {

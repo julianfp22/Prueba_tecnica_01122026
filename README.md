@@ -44,17 +44,15 @@ Archivo: `.github/workflows/pruebas-e2e.yml`. No se dispara solo.
 **Configuración (una sola vez):** en el repositorio, *Settings › Secrets and variables › Actions ›
 New repository secret*, crear `SATRACK_USUARIO` y `SATRACK_CLAVE`.
 
-**Ejecutar:** pestaña *Actions* › **Pruebas E2E Satrack** › botón **Run workflow**, y elegir:
+**Ejecutar:** pestaña *Actions* › **Pruebas E2E Satrack** › botón **Run workflow**, y elegir `todos`
+(por defecto) o un solo caso.
 
-| Opción | Valores |
-|---|---|
-| Qué casos ejecutar | `todos` (por defecto) o un solo caso |
-| Publicar el reporte HTML | Desactivado por defecto |
+**Resultados:** la página de la ejecución muestra una tabla con cada caso y, abajo, en *Artifacts*, el
+archivo **reporte-pruebas** (14 días). Para verlo: descargarlo, descomprimirlo y abrir `index.html`.
 
-- Cada caso aparece como un trabajo con su nombre y su resultado; se ejecutan de uno en uno.
-- Si algo falla, quedan las capturas y videos en el artefacto `evidencias-de-fallos-N` (7 días).
-- El reporte HTML es opcional porque **puede mostrar las contraseñas que la prueba escribe**. No se
-  publican trazas.
+> El reporte **puede mostrar las contraseñas que la prueba escribe**: compartirlo solo con quien pueda
+> conocerlas. No incluye trazas.
+
 - No se ejecutan dos corridas a la vez, porque comparten la misma cuenta.
 - El runner de GitHub debe poder acceder al ambiente de pruebas. Si el ambiente restringe el acceso
   por red, se necesita un runner propio (*self-hosted*) y cambiar `runs-on`.
@@ -63,6 +61,7 @@ New repository secret*, crear `SATRACK_USUARIO` y `SATRACK_CLAVE`.
 
 ```
 .github/workflows/  Pipeline manual
+reporters/          Tabla de resultados para GitHub Actions
 pages/              Page Objects (una clase por pantalla)
   LoginPage.ts          Inicio de sesión
   MenuPrincipal.ts      Navegación (Grupos, Usuarios) y cierre del aviso de datos de contacto
